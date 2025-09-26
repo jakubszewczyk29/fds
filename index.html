@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hosted 3D Viewer — Figma Embed</title>
+  <style>
+    html,body { height:100%; margin:0; background:#111; display:flex; align-items:center; justify-content:center; }
+    .container { width:100%; max-width:1200px; height:80vh; padding:12px; box-sizing:border-box; }
+    model-viewer { width:100%; height:100%; border-radius:12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+    .controls { margin-top:8px; display:flex; gap:8px; justify-content:center; }
+    button { background:#222; color:#fff; border:1px solid rgba(255,255,255,0.06); padding:8px 12px; border-radius:8px; cursor:pointer; }
+    button:hover { opacity:0.9; }
+  </style>
+  <!-- model-viewer from CDN -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <model-viewer id="m" src="model.glb" alt="3D model" camera-controls interaction-prompt="auto"
+      exposure="1" shadow-intensity="1" auto-rotate touch-action="pan-y" ar
+      style="background: linear-gradient(180deg,#0b0b0b,#141414);">
+      <!-- Fallback -->
+    </model-viewer>
+
+    <div class="controls" role="group" aria-label="Viewer controls">
+      <button onclick="toggleAutoRotate()">Włącz/Wyłącz obrót</button>
+      <button onclick="resetCamera()">Reset kamery</button>
+      <button onclick="toggleEnv()">Przełącz HDR / bez HDR</button>
+      <button onclick="toggleFullscreen()">Pełny ekran</button>
+    </div>
+  </div>
+
+  <script>
+    const mv = document.getElementById('m');
+    let autoRotate = true;
+    let useEnv = true;
+
+    function toggleAutoRotate(){ autoRotate = !autoRotate; mv.autoRotate = autoRotate; }
+    function resetCamera(){ try{ mv.cameraOrbit = '0deg 75deg 2.5m'; mv.jumpCameraToGoal(); }catch(e){} }
+    function toggleEnv(){ useEnv = !useEnv; mv.environmentImage = useEnv ? 'neutral' : ''; }
+    function toggleFullscreen(){
+      const el = document.documentElement;
+      if(!document.fullscreenElement){ el.requestFullscreen?.(); }
+      else { document.exitFullscreen?.(); }
+    }
+
+    mv.addEventListener('load', ()=> {
+      try{ mv.cameraOrbit = '0deg 75deg 2.5m'; mv.jumpCameraToGoal(); }catch(e){}
+    });
+  </script>
+</body>
+</html>
